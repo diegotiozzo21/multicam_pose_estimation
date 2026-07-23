@@ -1,0 +1,62 @@
+<!-- Rules applied: English fused-pose visualization launch for live or replayed images. -->
+<launch>
+  <arg name="config" default="$(find multicam_calibration)/config/extrinsic_cube_calibration.yaml"/>
+  <arg name="cube_detection_config" default="$(find multicam_calibration)/config/cube_pose_detection_params.yaml"/>
+  <!-- visualize_cube reads TF only (not camera_extrinsics.yaml). With anchored_to_marker:false,
+       publish_extrinsic_camera_tf publishes camera_0_optical_frame -> other cameras. -->
+  <arg name="fixed_frame" default="camera_0_optical_frame"
+       doc="TF frame for markers (must exist on /tf). Use the reference optical frame with publish_extrinsic_camera_tf."/>
+  <arg name="publish_extrinsic_tf" default="true"
+       doc="Start publish_extrinsic_camera_tf.py from camera_extrinsics.yaml"/>
+  <arg name="camera_extrinsics" default="$(find multicam_calibration)/config/camera_extrinsics.yaml"/>
+  <arg name="sync_slop" default="0.05" doc="USB image sync slop [s]"/>
+  <arg name="per_camera_marker_alpha" default="0.55"/>
+  <arg name="per_camera_marker_scale" default="1.07"/>
+  <arg name="min_cube_markers_detected" default="1"/>
+  <arg name="calib_require_frontal_markers" default="false"
+       doc="true when markers are mostly frontal; false for strongly oblique views"/>
+
+  <arg name="launch_usb_cameras" default="true"
+       doc="If false, assume /camera_i/image_raw are already published (e.g. rosbag replay)"/>
+  <arg name="camera_devices_yaml" default="$(find multicam_cameras)/config/camera_devices.yaml"/>
+  <arg name="width" default="640"/>
+  <arg name="height" default="480"/>
+  <arg name="fps" default="30"/>
+  <arg name="fourcc" default="MJPG"/>
+  <arg name="rviz" default="true" doc="Open RViz with Grid, TF and MarkerArray /visualize_cube/marker_array"/>
+  <arg name="rviz_config" default="$(find multicam_cube_pose)/rviz/visualize_cube.rviz"/>
+
+  <group if="$(arg publish_extrinsic_tf)">
+    <node pkg="multicam_calibration" type="publish_extrinsic_camera_tf.py"
+          name="extrinsic_camera_tf" output="screen" required="false">
+      <param name="extrinsics" value="$(arg camera_extrinsics)"/>
+    </node>
+  </group>
+
+  <group if="$(arg launch_usb_cameras)">
+    <include file="$(find multicam_cameras)/launch/usb_cameras.launch">
+      <arg name="camera_devices_yaml" value="$(arg camera_devices_yaml)"/>
+      <arg name="width" value="$(arg width)"/>
+      <arg name="height" value="$(arg height)"/>
+      <arg name="fps" value="$(arg fps)"/>
+      <arg name="fourcc" value="$(arg fourcc)"/>
+      <arg name="rviz" value="false"/>
+    </include>
+  </group>
+
+  <group if="$(arg rviz)">
+    <node pkg="rviz" type="rviz" name="rviz" args="-d $(arg rviz_config)" output="screen" required="false"/>
+  </group>
+
+  <node pkg="multicam_cube_pose" type="visualize_cube.py" name="visualize_cube" output="screen">
+    <param name="config" value="$(arg config)"/>
+    <param name="camera_devices_yaml" value="$(arg camera_devices_yaml)"/>
+    <param name="fixed_frame" value="$(arg fixed_frame)"/>
+    <param name="sync_slop" value="$(arg sync_slop)"/>
+    <param name="per_camera_marker_alpha" value="$(arg per_camera_marker_alpha)"/>
+    <param name="per_camera_marker_scale" value="$(arg per_camera_marker_scale)"/>
+    <param name="min_cube_markers_detected" value="$(arg min_cube_markers_detected)"/>
+    <param name="calib_require_frontal_markers" value="$(arg calib_require_frontal_markers)"/>
+    <rosparam command="load" file="$(arg cube_detection_config)"/>
+  </node>
+</launch>

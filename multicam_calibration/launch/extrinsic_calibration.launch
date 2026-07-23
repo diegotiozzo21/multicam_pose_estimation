@@ -1,0 +1,53 @@
+<!-- Rules applied: extrinsic calibration entry point for live or offline frames. -->
+<launch>
+  <arg name="config" default="$(find multicam_calibration)/config/extrinsic_cube_calibration.yaml"/>
+  <arg name="output" default="$(find multicam_calibration)/config/camera_extrinsics.yaml"/>
+  <arg name="cube_detection_config" default="$(find multicam_calibration)/config/cube_pose_detection_params.yaml"/>
+  <arg name="extrinsic_input_mode" default="live" doc="live | frames"/>
+  <arg name="extrinsic_dataset_dir" default="$(find multicam_calibration)/data/extrinsic_live"
+       doc="frames: sample_* folders | live: optional JPEG dump root (empty string disables disk write)"/>
+  <arg name="collect_duration" default="180.0"/>
+  <arg name="sync_slop" default="0.02"
+       doc="ApproximateTimeSynchronizer slop [s]; raise for USB timestamp jitter"/>
+  <arg name="max_sample_reproj_rms_px" default="1.5" doc="max RMS reprojection [px] for an accepted sample"/>
+  <arg name="acquisition_target_samples" default="200" doc="live: early stop after N synchronized frames"/>
+  <arg name="min_calibration_samples" default="50" doc="post-filter warning threshold"/>
+  <arg name="publish_cube_poses" default="true" doc="publish per-camera cube PoseStamped"/>
+
+  <arg name="camera_devices_yaml" default="$(find multicam_cameras)/config/camera_devices.yaml"/>
+  <arg name="width" default="640"/>
+  <arg name="height" default="480"/>
+  <arg name="fps" default="30"/>
+  <arg name="fourcc" default="MJPG"/>
+  <arg name="rviz" default="true"/>
+
+  <group unless="$(eval arg('extrinsic_input_mode') == 'frames')">
+    <include file="$(find multicam_cameras)/launch/usb_cameras.launch">
+      <arg name="camera_devices_yaml" value="$(arg camera_devices_yaml)"/>
+      <arg name="width" value="$(arg width)"/>
+      <arg name="height" value="$(arg height)"/>
+      <arg name="fps" value="$(arg fps)"/>
+      <arg name="fourcc" value="$(arg fourcc)"/>
+      <arg name="rviz" value="$(arg rviz)"/>
+    </include>
+  </group>
+
+  <node pkg="multicam_calibration"
+        type="extrinsic_calibrator_gtsam.py"
+        name="extrinsic_calibrator"
+        output="screen"
+        required="true">
+    <param name="config" value="$(arg config)"/>
+    <param name="output" value="$(arg output)"/>
+    <rosparam command="load" file="$(arg cube_detection_config)"/>
+    <param name="extrinsic_input_mode" value="$(arg extrinsic_input_mode)"/>
+    <param name="extrinsic_dataset_dir" value="$(arg extrinsic_dataset_dir)"/>
+    <param name="camera_devices_yaml" value="$(arg camera_devices_yaml)"/>
+    <param name="collect_duration" value="$(arg collect_duration)"/>
+    <param name="sync_slop" value="$(arg sync_slop)"/>
+    <param name="max_sample_reproj_rms_px" value="$(arg max_sample_reproj_rms_px)"/>
+    <param name="acquisition_target_samples" value="$(arg acquisition_target_samples)"/>
+    <param name="min_calibration_samples" value="$(arg min_calibration_samples)"/>
+    <param name="publish_cube_poses" value="$(arg publish_cube_poses)"/>
+  </node>
+</launch>

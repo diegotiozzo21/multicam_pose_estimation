@@ -1,0 +1,32 @@
+{
+  "name": "ROS1 Noetic (devuser UID/GID = build.args; default 1000:1000)",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "..",
+    "args": {
+      "USER_UID": "1000",
+      "USER_GID": "1000"
+    }
+  },
+
+  "workspaceFolder": "/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace/src,type=bind",
+
+  "mounts": [
+    "source=/lib/modules,target=/lib/modules,type=bind,readonly"
+  ],
+
+  "runArgs": [
+    "--network=host",
+    "--privileged",
+    "--group-add", "video",
+    "-e", "DISPLAY=${env:DISPLAY}",
+    "-e", "QT_X11_NO_MITSHM=1",
+    "-e", "LIBGL_ALWAYS_SOFTWARE=1",
+    "-v", "/tmp/.X11-unix:/tmp/.X11-unix:rw"
+  ],
+
+  "remoteUser": "devuser",
+
+  "postCreateCommand": "sudo usermod -aG video devuser 2>/dev/null || true; sudo chown -R \"$(id -u)\":\"$(id -g)\" /workspace/src 2>/dev/null || true; cd /workspace && catkin_make && source devel/setup.bash && rosrun multicam_cameras generate_usb_cameras_launch.py -y"
+}

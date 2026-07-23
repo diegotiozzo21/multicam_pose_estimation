@@ -1,0 +1,14 @@
+# Rules applied: English cube geometry config shared by extrinsic calibration and pose fusion.
+# Cameras used at runtime come from multicam_cameras/config/camera_devices.yaml.
+#
+# calibration_cube: physical ArUco cube geometry.
+# For a 50 mm cube, set cube_size / marker_size (e.g. 0.05 / 0.04).
+
+calibration_cube:
+  cube_size: 0.03       # cube edge length [m]
+  marker_size: 0.024    # printed ArUco marker edge length [m]
+  marker_dict: DICT_4X4_50
+  face_ids: [10, 11, 12, 13, 14, 15]
+
+acquisition_target_samples: 200
+min_samples_per_camera: 50

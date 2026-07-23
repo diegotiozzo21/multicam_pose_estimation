@@ -1,0 +1,54 @@
+<!--
+  Rules applied: generic multi-camera USB launch wrapper.
+  Node stanzas live in usb_cameras_nodes.generated.launch (ROS1 XML has no loops).
+  Regenerate after changing camera_devices.yaml or camera count:
+    rosrun multicam_cameras generate_usb_cameras_launch.py -y
+    (or: rosrun multicam_cameras setup_usb_cameras_by_video_order.py -y)
+
+  Enumerate devices: rosrun multicam_cameras list_usb_cameras.py
+  Prefer v4l2 Bus info strings in camera_devices.yaml.
+
+  One launch arg applies to every camera. Per-camera device and intrinsics path
+  come from YAML and multicam_cameras/config/camera_intrinsic_i.yaml in the generated file.
+
+  RViz: rviz:=true loads usb_cameras.generated.rviz (N Image panels; regenerated with launch).
+-->
+<launch>
+  <arg name="camera_devices_yaml"
+       default="$(find multicam_cameras)/config/camera_devices.yaml"
+       doc="Path to camera_devices.yaml (cameras 0..N-1); passed to each usb_camera_publisher"/>
+
+  <arg name="width" default="640" doc="0 = take image size from intrinsics YAML"/>
+  <arg name="height" default="480"/>
+  <arg name="fps" default="30" doc="Match UVC interval (v4l2-ctl list-formats-ext)"/>
+  <arg name="fourcc" default="MJPG"/>
+
+  <arg name="sharpness" default="10"/>
+  <arg name="exposure_auto" default="manual"/>
+  <arg name="exposure" default="100"/>
+  <arg name="wb_auto" default="manual"/>
+  <arg name="wb_temperature" default="1000"/>
+  <arg name="power_line_frequency" default="1"/>
+  <arg name="exposure_dynamic_framerate" default="0"/>
+
+  <arg name="rviz" default="true" doc="If true, RViz with default multi-cam config (see header)"/>
+
+  <include file="$(find multicam_cameras)/launch/usb_cameras_nodes.generated.launch">
+    <arg name="camera_devices_yaml" value="$(arg camera_devices_yaml)"/>
+    <arg name="width" value="$(arg width)"/>
+    <arg name="height" value="$(arg height)"/>
+    <arg name="fps" value="$(arg fps)"/>
+    <arg name="fourcc" value="$(arg fourcc)"/>
+    <arg name="sharpness" value="$(arg sharpness)"/>
+    <arg name="exposure_auto" value="$(arg exposure_auto)"/>
+    <arg name="exposure" value="$(arg exposure)"/>
+    <arg name="wb_auto" value="$(arg wb_auto)"/>
+    <arg name="wb_temperature" value="$(arg wb_temperature)"/>
+    <arg name="power_line_frequency" value="$(arg power_line_frequency)"/>
+    <arg name="exposure_dynamic_framerate" value="$(arg exposure_dynamic_framerate)"/>
+  </include>
+
+  <node if="$(arg rviz)" pkg="rviz" type="rviz" name="rviz_usb_cameras"
+        args="-d $(find multicam_cameras)/rviz/usb_cameras.generated.rviz"
+        required="false" output="screen"/>
+</launch>

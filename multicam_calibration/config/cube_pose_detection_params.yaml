@@ -1,0 +1,30 @@
+# Rules applied: English detection parameters shared by extrinsic calibration and pose fusion.
+# Loaded with <rosparam load> onto extrinsic_calibrator_gtsam and visualize_cube.
+
+# --- Cube PnP ---
+min_cube_markers_detected: 1
+calib_require_frontal_markers: true
+calib_min_marker_frontality_cos: 0.38
+calib_min_marker_area_px2: 130.0
+# false = keep a stable marker set frame-to-frame (pick_best reorders and can add jitter)
+calib_pick_best_marker_subset: false
+calib_single_best_marker_only: false
+# Drop per-camera poses with high reprojection RMS before fusion (0 disables)
+max_sample_reproj_rms_px: 1.2
+
+# --- ArUco DetectorParameters ---
+aruco_min_marker_perimeter_rate: 0.02
+aruco_adaptive_thresh_win_size_min: 3
+aruco_adaptive_thresh_win_size_max: 27
+aruco_adaptive_thresh_win_size_step: 4
+aruco_adaptive_thresh_constant: 7
+aruco_min_distance_to_border: 2
+aruco_perspective_remove_pixel_per_cell: 5
+aruco_perspective_remove_ignored_margin_per_cell: 0.13
+aruco_max_erroneous_bits_in_border_rate: 0.45
+aruco_error_correction_rate: 0.7
+aruco_corner_refine_subpix: true
+aruco_corner_refine_method: apriltag
+aruco_corner_refine_win_size: 9
+aruco_corner_refine_max_iter: 80
+aruco_corner_refine_min_accuracy: 0.003

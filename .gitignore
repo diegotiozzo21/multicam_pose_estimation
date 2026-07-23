@@ -1,0 +1,25 @@
+# ROS bag recordings
+*.bag
+
+# Python bytecode
+*.pyc
+__pycache__/
+
+# Catkin build artifacts (when building with repo as workspace src/)
+/build/
+/devel/
+/logs/
+/install/
+
+# Generated multi-camera launch/RViz (regenerate with generate_usb_cameras_launch.py)
+multicam_cameras/launch/usb_cameras_nodes.generated.launch
+multicam_cameras/rviz/usb_cameras.generated.rviz
+
+# Extrinsic calibration live capture (sample_XXXXXX/<camera>.jpg)
+multicam_calibration/data/extrinsic_live/
+
+# Local calibrated outputs (keep example placeholders committed)
+# Uncomment to ignore local overwrites of example templates:
+# multicam_cameras/config/camera_devices.yaml
+# multicam_cameras/config/camera_intrinsic_*.yaml
+# multicam_calibration/config/camera_extrinsics.yaml

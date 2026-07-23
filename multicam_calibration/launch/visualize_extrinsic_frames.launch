@@ -1,0 +1,22 @@
+<launch>
+  <!--
+    Rules applied: RViz + static TF from camera_extrinsics.yaml.
+
+    roslaunch multicam_calibration visualize_extrinsic_frames.launch
+    roslaunch multicam_calibration visualize_extrinsic_frames.launch extrinsics:=/path/to/camera_extrinsics.yaml
+
+    If YAML has anchored_to_marker: true, set RViz Fixed Frame to reference_frame.
+  -->
+  <arg name="extrinsics"
+       default="$(find multicam_calibration)/config/camera_extrinsics.yaml"/>
+  <arg name="rviz" default="true"/>
+
+  <node pkg="multicam_calibration" type="publish_extrinsic_camera_tf.py"
+        name="extrinsic_camera_tf" output="screen">
+    <param name="extrinsics" value="$(arg extrinsics)"/>
+  </node>
+
+  <node if="$(arg rviz)" pkg="rviz" type="rviz" name="rviz_extrinsic_frames"
+        args="-d $(find multicam_calibration)/rviz/extrinsic_camera_frames.rviz"
+        required="false" output="screen"/>
+</launch>

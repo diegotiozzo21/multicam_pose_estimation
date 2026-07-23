@@ -1,0 +1,47 @@
+# Rules applied: example extrinsic output placeholder; replace by running the calibrator.
+# T_world_cam is row-major 4x4. With anchored_to_marker: false, T_world_cam is T_ref<-cam
+# expressed in the reference camera optical frame.
+timestamp: '1970-01-01T00:00:00.000000'
+reference_frame: camera_0
+reference_camera: camera_0
+anchored_to_marker: false
+input_mode: live
+min_calibration_samples: 50
+acquisition_target_samples: 200
+cameras:
+  camera_0:
+    T_world_cam:
+    - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+  camera_1:
+    T_world_cam:
+    - 1.0
+    - 0.0
+    - 0.0
+    - 0.1
+    - 0.0
+    - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0

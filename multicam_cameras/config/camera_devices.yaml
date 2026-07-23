@@ -1,0 +1,21 @@
+# Rules applied: example camera topology template (not lab hardware).
+# Stable mapping: logical camera ID -> V4L device path and ROS namespace.
+# Replace device Bus info strings with values from:
+#   rosrun multicam_cameras list_usb_cameras.py
+# Then regenerate launch/RViz with:
+#   rosrun multicam_cameras generate_usb_cameras_launch.py -y
+#
+# camera_ns must match the topic prefix (e.g. /camera_0 -> /camera_0/image_raw).
+# frame_id should match the optical frame used in TF for that camera.
+# num_cameras must match len(cameras).
+
+num_cameras: 2
+cameras:
+  0:
+    device: usb-0000:00:14.0-1.1
+    camera_ns: /camera_0
+    frame_id: camera_0_optical_frame
+  1:
+    device: usb-0000:00:14.0-1.2
+    camera_ns: /camera_1
+    frame_id: camera_1_optical_frame
