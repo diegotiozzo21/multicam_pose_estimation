@@ -139,6 +139,3 @@ catkin_make run_tests_multicam_cube_pose
 nosetests multicam_cube_pose/test
 ```
 
-## Publication note
-
-Do **not** push this repository until you have explicit authorization to redistribute the code and have chosen a root `LICENSE`. Package manifests currently declare MIT as a placeholder; align them with the rights holder’s decision before publishing.
